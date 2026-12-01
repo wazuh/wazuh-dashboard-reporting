@@ -207,10 +207,12 @@ export function CreateReport(props: {
     setToasts(toasts.filter((toast: any) => toast.id !== removedToast.id));
   };
 
-  const newTimeRange = {
+  // Keep the same object across re-renders: TimeRangeSelect writes the parsed
+  // range into it, and a retry after a validation error must still see it.
+  const [newTimeRange] = useState<TimeRangeParams>(() => ({
     timeFrom: new Date(),
     timeTo: new Date(),
-  };
+  }));
 
   const createNewReportDefinition = async (
     metadata: ReportDefinitionParams,

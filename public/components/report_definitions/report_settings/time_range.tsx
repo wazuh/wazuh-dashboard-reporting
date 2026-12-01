@@ -111,11 +111,25 @@ export function TimeRangeSelect(props) {
         httpClientProps
           .get(`../api/reporting/reportDefinitions/${id}`)
           .then(async (response: {}) => {
-            let duration =
-              response.report_definition.report_params.core_params
-                .time_duration;
-            duration = moment.duration(duration);
-            setDefaultEditTimeRange(duration, unmounted);
+            const coreParams =
+              response.report_definition.report_params.core_params;
+            // Absolute ranges are stored with timeFrom/timeTo; keep them.
+            if (coreParams.timeFrom && coreParams.timeTo) {
+              parseTimeRange(
+                coreParams.timeFrom,
+                coreParams.timeTo,
+                reportDefinitionRequest
+              );
+              if (!unmounted) {
+                setStart(coreParams.timeFrom);
+                setEnd(coreParams.timeTo);
+              }
+              return;
+            }
+            setDefaultEditTimeRange(
+              moment.duration(coreParams.time_duration),
+              unmounted
+            );
           })
           .catch((error) => {
             console.error(

@@ -74,4 +74,17 @@ describe('definitionInputValidation time range', () => {
     expect(metadata.report_params.core_params.timeFrom).toBe(timeFrom);
     expect(metadata.report_params.core_params.timeTo).toBe(timeTo);
   });
+
+  test('flags an invalid range and leaves the stored range untouched', async () => {
+    const metadata = buildMetadata();
+    const stored = { ...metadata.report_params.core_params };
+    const error = await validate(metadata, {
+      timeFrom,
+      timeTo: new Date(moment.now() + 60 * 60 * 1000),
+      isRelative: true,
+    });
+
+    expect(error).toBe(true);
+    expect(metadata.report_params.core_params).toEqual(stored);
+  });
 });
