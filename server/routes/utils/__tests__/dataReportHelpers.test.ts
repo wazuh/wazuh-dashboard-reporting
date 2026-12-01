@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { getOpenSearchData } from '../dataReportHelpers';
+import { convertToCSV, getOpenSearchData } from '../dataReportHelpers';
 
 jest.mock('../excelBuilder', () => ({
   ExcelBuilder: jest.fn().mockImplementation(() => ({
@@ -359,5 +359,38 @@ describe('test traverse preserves selected field order', () => {
 
     expect(keys1).toEqual(['field_b', 'field_a', 'field_c']);
     expect(keys2).toEqual(['field_b', 'field_a', 'field_c']);
+  });
+});
+
+describe('test convertToCSV', () => {
+  test('should keep the dots of the field names in the header', async () => {
+    const rows = [
+      { '@timestamp': 't1', 'wazuh.agent.name': 'agent, one', 'event.code': 0 },
+      { 'wazuh.agent.name': 'agent2', 'event.code': 4624, 'event.ok': false },
+    ];
+
+    const csv = await convertToCSV([rows], ',');
+
+    expect(csv).toBe(
+      '@timestamp,wazuh.agent.name,event.code,event.ok\n' +
+        't1,"agent, one",0, \n' +
+        ' ,agent2,4624,false'
+    );
+  });
+
+  test('should keep a field named size next to its dotted sibling', async () => {
+    const csv = await convertToCSV([[{ size: 1, 'file.size': 2 }]], ',');
+
+    expect(csv).toBe('size,file.size\n1,2');
+  });
+
+  test('should keep a parent field and its dotted child apart', async () => {
+    const csv = await convertToCSV([[{ a: 1, 'a.b': 2, 'a.b.c': 3 }]], ';');
+
+    expect(csv).toBe('a;a.b;a.b.c\n1;2;3');
+  });
+
+  test('should return an empty line for an empty data set', async () => {
+    expect(await convertToCSV([[]], ',')).toBe('\n');
   });
 });

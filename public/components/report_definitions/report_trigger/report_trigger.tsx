@@ -138,7 +138,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.form.requestTime',
-            { defaultMessage: 'request time' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'Request time' }
           )}
         >
           <EuiDatePicker
@@ -230,7 +231,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.schedule.requestTime',
-            { defaultMessage: 'request time' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'Request time' }
           )}
         >
           <EuiDatePicker
@@ -326,7 +328,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.recurring.every',
-            { defaultMessage: 'every' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'Every' }
           )}
           isInvalid={showTriggerIntervalNaNError}
           error={i18n.translate(
@@ -361,7 +364,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.recurring.startTime',
-            { defaultMessage: 'start time' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'Start time' }
           )}
         >
           <EuiDatePicker
@@ -383,7 +387,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.weekly.every',
-            { defaultMessage: 'every' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'Every' }
           )}
         >
           <EuiCompressedCheckboxGroup
@@ -412,7 +417,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.monthly.onThe',
-            { defaultMessage: 'on the' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'On the' }
           )}
         >
           <EuiFlexGroup>
@@ -500,7 +506,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
           id="cronExpressionFieldText"
           label={i18n.translate(
             'opensearch.reports.reportTrigger.cron.customCronExpression',
-            { defaultMessage: 'custom cron expression' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'Custom cron expression' }
           )}
           isInvalid={showCronError}
           error={'Invalid cron expression.'}
@@ -554,7 +561,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.scheduleTriggerRecurring.frequency',
-            { defaultMessage: 'frequency' }
+            // Wazuh: capitalized the label. Changed in #267.
+            { defaultMessage: 'Frequency' }
           )}
           id="recurringFrequencySelect"
         >
@@ -616,7 +624,8 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.scheduleTrigger.requestTime',
-            { defaultMessage: 'request time' }
+            // Wazuh: renamed from 'request time'. Changed in #267.
+            { defaultMessage: 'Schedule type' }
           )}
         >
           <EuiCompressedRadioGroup
