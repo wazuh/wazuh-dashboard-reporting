@@ -365,16 +365,16 @@ describe('test traverse preserves selected field order', () => {
 describe('test convertToCSV', () => {
   test('should keep the dots of the field names in the header', async () => {
     const rows = [
-      { '@timestamp': 't1', 'wazuh.agent.name': 'agent, one' },
-      { 'wazuh.agent.name': 'agent2', 'event.code': 4624 },
+      { '@timestamp': 't1', 'wazuh.agent.name': 'agent, one', 'event.code': 0 },
+      { 'wazuh.agent.name': 'agent2', 'event.code': 4624, 'event.ok': false },
     ];
 
     const csv = await convertToCSV([rows], ',');
 
     expect(csv).toBe(
-      '@timestamp,wazuh.agent.name,event.code\n' +
-        't1,"agent, one", \n' +
-        ' ,agent2,4624'
+      '@timestamp,wazuh.agent.name,event.code,event.ok\n' +
+        't1,"agent, one",0, \n' +
+        ' ,agent2,4624,false'
     );
   });
 
