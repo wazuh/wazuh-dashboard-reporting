@@ -131,6 +131,20 @@ const getAiAssistantPanelLeft = () => {
 };
 // END WAZUH
 
+/* WAZUH: a bottom bar marked `hide-for-sharing` (such as the CTI registration or the new release
+ * bar) is removed from the clone, but a sticky one takes its own space in the page, so the height
+ * measured on the live document still counts it. Returns that height to crop the report there
+ * instead of leaving a blank band (issue wazuh-dashboard-plugins#9763). A fixed bar pads the body
+ * instead, and the clone drops that padding.
+ */
+const getHiddenBottomBarsHeight = () =>
+  Array.from(
+    document.querySelectorAll<HTMLElement>('.euiBottomBar.hide-for-sharing')
+  )
+    .filter((bar) => window.getComputedStyle(bar).position !== 'fixed')
+    .reduce((total, bar) => total + bar.getBoundingClientRect().height, 0);
+// END WAZUH
+
 export const generateReport = async (id: string, forceDelay = 15000) => {
   const http = uiSettingsService.getHttpClient();
   const useForeignObjectRendering = uiSettingsService.get('reporting:useFOR');
@@ -232,10 +246,12 @@ export const generateReport = async (id: string, forceDelay = 15000) => {
    * flow and pin it to the position it holds in the live document so it is captured where
    * it belongs (issue #226).
    */
+  // The bottom bars left out of the report sit above the footer, at the end of the page
+  const hiddenBottomBarsHeight = getHiddenBottomBarsHeight();
   let footerBottom = 0;
   if (footerContainer) {
     const footerDims = footerContainer.getBoundingClientRect();
-    const footerTop = footerDims.top + window.scrollY;
+    const footerTop = footerDims.top + window.scrollY - hiddenBottomBarsHeight;
     footerContainer.style.position = 'absolute';
     footerContainer.style.left = '0px';
     footerContainer.style.top = `${footerTop}px`;
@@ -245,7 +261,10 @@ export const generateReport = async (id: string, forceDelay = 15000) => {
 
   // Upstream used `document.documentElement.scrollHeight` alone, which crops the footer
   const height = Math.ceil(
-    Math.max(document.documentElement.scrollHeight, footerBottom)
+    Math.max(
+      document.documentElement.scrollHeight - hiddenBottomBarsHeight,
+      footerBottom
+    )
   );
   // END WAZUH
 
