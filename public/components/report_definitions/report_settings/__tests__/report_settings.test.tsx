@@ -304,6 +304,7 @@ describe('<ReportSettings /> panel', () => {
     });
   });
 
+  // Wazuh: added test. Changed in #267.
   test('render edit, saved search source selects the stored file format', async () => {
     const reportDefinition = {
       report_params: {
@@ -672,6 +673,7 @@ describe('<ReportSettings /> panel', () => {
     );
 
     expect(container.firstChild).toMatchSnapshot();
+    // Wazuh: check the CSV radio is selected. Changed in #267.
     await waitFor(() => {
       expect(screen.getByLabelText('CSV')).toBeChecked();
     });
@@ -877,7 +879,8 @@ describe('<ReportSettings /> panel', () => {
 
     // Verify saved search radio is now selected
     expect(savedSearchRadio).toBeChecked();
-    // Verify the file format used by the request (CSV) is shown as selected
+    // Wazuh: verify the file format used by the request (CSV) is shown as
+    // selected. Changed in #267.
     expect(screen.getByLabelText('CSV')).toBeChecked();
     expect(screen.getByLabelText('XLSX')).not.toBeChecked();
   });
