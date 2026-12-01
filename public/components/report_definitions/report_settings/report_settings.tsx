@@ -182,6 +182,7 @@ export function ReportSettings(props: ReportSettingProps) {
       reportDefinitionRequest.report_params.core_params.report_format = 'csv';
       reportDefinitionRequest.report_params.core_params.limit = savedSearchRecordLimit;
       reportDefinitionRequest.report_params.core_params.excel = true;
+      setFileFormat('csv');
     } else if (e === NOTEBOOKS_REPORT_SOURCE_ID) {
       reportDefinitionRequest.report_params.report_source = 'Notebook';
       reportDefinitionRequest.report_params.core_params.base_url =
@@ -512,13 +513,14 @@ export function ReportSettings(props: ReportSettingProps) {
   };
 
   const setDefaultFileFormat = (fileFormatDefault) => {
+    const fileFormatOptions = [
+      ...PDF_PNG_FILE_FORMAT_OPTIONS,
+      ...SAVED_SEARCH_FORMAT_OPTIONS,
+    ];
     let index = 0;
-    for (index = 0; index < PDF_PNG_FILE_FORMAT_OPTIONS.length; ++index) {
-      if (
-        fileFormatDefault.toUpperCase() ===
-        PDF_PNG_FILE_FORMAT_OPTIONS[index].label
-      ) {
-        setFileFormat(PDF_PNG_FILE_FORMAT_OPTIONS[index].id);
+    for (index = 0; index < fileFormatOptions.length; ++index) {
+      if (fileFormatDefault.toUpperCase() === fileFormatOptions[index].label) {
+        setFileFormat(fileFormatOptions[index].id);
       }
     }
   };
@@ -590,6 +592,7 @@ export function ReportSettings(props: ReportSettingProps) {
     } else if (source === 'discover') {
       setReportSourceId('savedSearchReportSource');
       reportDefinitionRequest.report_params.core_params.report_format = 'csv';
+      setFileFormat('csv');
       reportDefinitionRequest.report_params.core_params.saved_search_id = id;
       reportDefinitionRequest.report_params.report_source =
         REPORT_SOURCE_RADIOS[2].label;

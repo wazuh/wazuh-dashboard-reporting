@@ -138,7 +138,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.form.requestTime',
-            { defaultMessage: 'request time' }
+            { defaultMessage: 'Request time' }
           )}
         >
           <EuiDatePicker
@@ -230,7 +230,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.schedule.requestTime',
-            { defaultMessage: 'request time' }
+            { defaultMessage: 'Request time' }
           )}
         >
           <EuiDatePicker
@@ -326,7 +326,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.recurring.every',
-            { defaultMessage: 'every' }
+            { defaultMessage: 'Every' }
           )}
           isInvalid={showTriggerIntervalNaNError}
           error={i18n.translate(
@@ -361,7 +361,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.recurring.startTime',
-            { defaultMessage: 'start time' }
+            { defaultMessage: 'Start time' }
           )}
         >
           <EuiDatePicker
@@ -383,7 +383,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.weekly.every',
-            { defaultMessage: 'every' }
+            { defaultMessage: 'Every' }
           )}
         >
           <EuiCompressedCheckboxGroup
@@ -412,7 +412,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.monthly.onThe',
-            { defaultMessage: 'on the' }
+            { defaultMessage: 'On the' }
           )}
         >
           <EuiFlexGroup>
@@ -500,7 +500,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
           id="cronExpressionFieldText"
           label={i18n.translate(
             'opensearch.reports.reportTrigger.cron.customCronExpression',
-            { defaultMessage: 'custom cron expression' }
+            { defaultMessage: 'Custom cron expression' }
           )}
           isInvalid={showCronError}
           error={'Invalid cron expression.'}
@@ -554,7 +554,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.scheduleTriggerRecurring.frequency',
-            { defaultMessage: 'frequency' }
+            { defaultMessage: 'Frequency' }
           )}
           id="recurringFrequencySelect"
         >
@@ -616,7 +616,7 @@ export function ReportTrigger(props: ReportTriggerProps) {
         <EuiCompressedFormRow
           label={i18n.translate(
             'opensearch.reports.reportTrigger.scheduleTrigger.requestTime',
-            { defaultMessage: 'request time' }
+            { defaultMessage: 'Schedule type' }
           )}
         >
           <EuiCompressedRadioGroup

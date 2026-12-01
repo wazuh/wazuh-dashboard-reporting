@@ -304,6 +304,56 @@ describe('<ReportSettings /> panel', () => {
     });
   });
 
+  test('render edit, saved search source selects the stored file format', async () => {
+    const reportDefinition = {
+      report_params: {
+        report_name: 'test edit xlsx report definition',
+        report_source: 'Saved search',
+        description: '',
+        core_params: {
+          base_url: 'http://localhost:5601/discover/abcdefghijklmnop12345',
+          report_format: 'xlsx',
+          header: '',
+          footer: '',
+          time_duration: 'PT30M',
+          saved_search_id: 'abcdefghijk',
+          limit: 10000,
+          excel: true,
+        },
+      },
+      delivery: {
+        configIds: [],
+        title: '',
+        textDescription: '',
+        htmlDescription: '',
+      },
+      trigger: {
+        trigger_type: 'On demand',
+      },
+    };
+
+    httpClientMock.get = jest.fn().mockResolvedValue({
+      report_definition: reportDefinition,
+      hits: savedSearchHits,
+    });
+
+    render(
+      <ReportSettings
+        edit={true}
+        reportDefinitionRequest={emptyRequest}
+        httpClientProps={httpClientMock}
+        timeRange={timeRange}
+        showSettingsReportNameError={false}
+        showTimeRangeError={false}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByLabelText('XLSX')).toBeChecked();
+    });
+    expect(screen.getByLabelText('CSV')).not.toBeChecked();
+  });
+
   test('render edit, saved search source with dashboard hits', async () => {
     const reportDefinition = {
       report_params: {
@@ -622,8 +672,8 @@ describe('<ReportSettings /> panel', () => {
     );
 
     expect(container.firstChild).toMatchSnapshot();
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
+    await waitFor(() => {
+      expect(screen.getByLabelText('CSV')).toBeChecked();
     });
   });
 
@@ -827,6 +877,9 @@ describe('<ReportSettings /> panel', () => {
 
     // Verify saved search radio is now selected
     expect(savedSearchRadio).toBeChecked();
+    // Verify the file format used by the request (CSV) is shown as selected
+    expect(screen.getByLabelText('CSV')).toBeChecked();
+    expect(screen.getByLabelText('XLSX')).not.toBeChecked();
   });
 
   test('display errors on create', async () => {

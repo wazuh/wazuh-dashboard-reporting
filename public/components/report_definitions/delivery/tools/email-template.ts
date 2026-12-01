@@ -106,7 +106,7 @@ export const emailTemplate = `<style>
                                     <p
                                         style="font-size: 12px; color: #8690A0; font-family: Manrope, 'Segoe UI', 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height: 1.4; margin-bottom: 0; padding-bottom: 0; margin-top: 20px">
                                         Is the
-                                        'Open in Wazuh Dashboards Reports'
+                                        'View Report'
                                         button not
                                         working? Copy and paste this link into your
                                         browser:
