@@ -56,6 +56,20 @@ describe('<TimeRangeSelect /> relative flag', () => {
     expect(timeRange.isRelative).toBe(true);
   });
 
+  test('context menu with "Today" rounds the end up to the end of the day', () => {
+    window.history.pushState(
+      {},
+      '',
+      '/#/create?previous=dashboard:id?timeFrom=now/d?timeTo=now/d'
+    );
+    const { timeRange, reportDefinitionRequest } = renderSelect();
+
+    expect(timeRange.timeTo.isAfter(timeRange.timeFrom)).toBe(true);
+    expect(
+      reportDefinitionRequest.report_params.core_params.time_duration
+    ).not.toBe('PT0S');
+  });
+
   test('context menu with an absolute range is absolute', () => {
     window.history.pushState(
       {},
