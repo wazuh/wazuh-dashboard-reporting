@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { getOpenSearchData } from '../dataReportHelpers';
+import { convertToCSV, getOpenSearchData } from '../dataReportHelpers';
 
 jest.mock('../excelBuilder', () => ({
   ExcelBuilder: jest.fn().mockImplementation(() => ({
@@ -359,5 +359,22 @@ describe('test traverse preserves selected field order', () => {
 
     expect(keys1).toEqual(['field_b', 'field_a', 'field_c']);
     expect(keys2).toEqual(['field_b', 'field_a', 'field_c']);
+  });
+});
+
+describe('test convertToCSV', () => {
+  test('should keep the dots of the field names in the header', async () => {
+    const rows = [
+      { '@timestamp': 't1', 'wazuh.agent.name': 'agent, one' },
+      { 'wazuh.agent.name': 'agent2', 'event.code': 4624 },
+    ];
+
+    const csv = await convertToCSV([rows], ',');
+
+    expect(csv).toBe(
+      '@timestamp,wazuh.agent.name,event.code\n' +
+        't1,"agent, one", \n' +
+        ' ,agent2,4624'
+    );
   });
 });

@@ -224,9 +224,17 @@ export const getOpenSearchData = (
 // Convert the data to Csv format
 export const convertToCSV = async (dataset, csvSeparator) => {
   let convertedData: any = [];
+  // Rows are flat with dotted keys: escape the dots for the value lookup only, so the header keeps the field names.
+  const fieldNames = [
+    ...new Set(dataset[0].flatMap((row) => Object.keys(row))),
+  ] as string[];
   const options = {
     delimiter: { field: csvSeparator, eol: '\n' },
     emptyFieldValue: ' ',
+    keys: fieldNames.map((name) => ({
+      field: name.replace(/\./g, '\\.'),
+      title: name,
+    })),
   };
   await converter.json2csvAsync(dataset[0], options).then((csv) => {
     convertedData = csv;

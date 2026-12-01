@@ -993,7 +993,7 @@ describe('test create saved search report', () => {
     );
 
     expect(dataUrl).toEqual(
-      'order_date,geoip\\.country_iso_code,geoip\\.location\\.lon,geoip\\.location\\.lat,customer\\.name,customer\\.address\\.city,customer\\.address\\.postcode,products\\.created_on,products\\.price,products\\.category,geoip\\.city_name\n' +
+      'order_date,geoip.country_iso_code,geoip.location.lon,geoip.location.lat,customer.name,customer.address.city,customer.address.postcode,products.created_on,products.price,products.category,geoip.city_name\n' +
         '04/26/2023 4:34:32.000 am,GB,-0.1,51.5,John Doe,London,SW1A 1AA,"2023-04-26T04:34:32Z,2023-05-01T08:22:00Z","100,50","Electronics,Books", \n' +
         ' ,US,-74,40.8,Jane Smith,New York,10001,2023-06-10T14:30:00Z,150,Furniture,New York'
     );
@@ -1495,7 +1495,7 @@ test('create report with empty/one/multiple(list) date values', async () => {
   );
 }, 20000);
 
-test('create report for deeply nested inventory data set with escaped field names', async () => {
+test('create report for deeply nested inventory data set with dotted field names', async () => {
   const hits = [
     hit(
       {
@@ -1569,7 +1569,7 @@ test('create report for deeply nested inventory data set with escaped field name
   );
 
   expect(dataUrl).toEqual(
-    'inventory\\.categories\\.subcategories\\.items\\.price\n' +
+    'inventory.categories.subcategories.items.price\n' +
       '100,200,300,400\n' +
       '500,600,700,800\n' +
       '900'
@@ -1640,7 +1640,7 @@ test('create report for deeply nested arrays', async () => {
   );
 
   expect(dataUrl).toEqual(
-    'inventory\\.categories\\.name,inventory\\.categories\\.subcategories\\.items\\.id,inventory\\.categories\\.subcategories\\.items\\.price\n' +
+    'inventory.categories.name,inventory.categories.subcategories.items.id,inventory.categories.subcategories.items.price\n' +
       '"Electronics,Books","item1,item2,item3,item4,item5,item6","100,200,300,400,50,75"'
   );
 }, 20000);
