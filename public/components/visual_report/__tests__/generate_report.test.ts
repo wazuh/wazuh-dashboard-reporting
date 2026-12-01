@@ -202,4 +202,99 @@ describe('generateReport', () => {
       expect(state.headerWidth).toBe('');
     });
   });
+
+  // WAZUH: issue wazuh-dashboard-plugins#9763
+  describe('with a bottom bar left out of the report', () => {
+    // Live page: content, then the bar, then the injected footer
+    const CONTENT_HEIGHT = 1000;
+    const BAR_HEIGHT = 40;
+    const FOOTER_HEIGHT = 60;
+    const FOOTER_TOP = CONTENT_HEIGHT + BAR_HEIGHT;
+    const PAGE_HEIGHT = FOOTER_TOP + FOOTER_HEIGHT;
+
+    const renderPage = (bar?: { className: string; position: string }) => {
+      document.body.innerHTML =
+        '<div id="opensearch-dashboards-body"><div id="dashboardViewport">content</div></div>';
+      if (bar) {
+        const element = document.createElement('section');
+        element.className = bar.className;
+        element.style.position = bar.position;
+        document.body.appendChild(element);
+      }
+      jest
+        .spyOn(document.documentElement, 'scrollHeight', 'get')
+        .mockReturnValue(PAGE_HEIGHT);
+      jest
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: HTMLElement) {
+          if (this.classList.contains('euiBottomBar')) {
+            return { height: BAR_HEIGHT, top: CONTENT_HEIGHT } as DOMRect;
+          }
+          if (this.querySelector('#reportingFooter')) {
+            return { height: FOOTER_HEIGHT, top: FOOTER_TOP } as DOMRect;
+          }
+          return { width: 0, top: 0, height: 0, bottom: 0 } as DOMRect;
+        });
+    };
+
+    const captureOptions = () => {
+      const state: { height?: number; footerTop?: string } = {};
+      (html2canvas as jest.Mock).mockImplementation((_element, options) => {
+        state.height = options.height;
+        state.footerTop = document
+          .querySelector('#reportingFooter')
+          ?.closest<HTMLElement>('.reportWrapper')?.style.top;
+        return Promise.resolve({
+          width: 100,
+          height: 100,
+          toDataURL: () => 'data:image/png;base64,',
+        });
+      });
+      return state;
+    };
+
+    beforeEach(() => {
+      (uiSettingsService.get as jest.Mock).mockReturnValue(false);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('crops the capture at a sticky bar and moves the footer up', async () => {
+      renderPage({
+        className: 'euiBottomBar euiBottomBar--sticky hide-for-sharing',
+        position: 'sticky',
+      });
+      const state = captureOptions();
+
+      await generateReport('report-id', 0);
+
+      expect(state.height).toBe(PAGE_HEIGHT - BAR_HEIGHT);
+      expect(state.footerTop).toBe(`${CONTENT_HEIGHT}px`);
+    });
+
+    it.each([
+      ['no bar is shown', undefined],
+      [
+        'the bar is not left out of the report',
+        { className: 'euiBottomBar euiBottomBar--sticky', position: 'sticky' },
+      ],
+      [
+        'the bar is fixed, padding the body instead',
+        {
+          className: 'euiBottomBar euiBottomBar--fixed hide-for-sharing',
+          position: 'fixed',
+        },
+      ],
+    ])('captures the whole height when %s', async (_name, bar) => {
+      renderPage(bar);
+      const state = captureOptions();
+
+      await generateReport('report-id', 0);
+
+      expect(state.height).toBe(PAGE_HEIGHT);
+      expect(state.footerTop).toBe(`${FOOTER_TOP}px`);
+    });
+  });
 });
