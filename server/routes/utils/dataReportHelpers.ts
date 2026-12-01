@@ -224,17 +224,20 @@ export const getOpenSearchData = (
 // Convert the data to Csv format
 export const convertToCSV = async (dataset, csvSeparator) => {
   let convertedData: any = [];
-  // Rows are flat with dotted keys: escape the dots for the value lookup only, so the header keeps the field names.
-  const fieldNames = [
-    ...new Set(dataset[0].flatMap((row) => Object.keys(row))),
-  ] as string[];
+  // Wazuh: Keep the dots of the column names, which json-2-csv escapes when it derives the header from the rows.
+  const fieldNames = new Set<string>();
+  for (const row of dataset[0]) {
+    Object.keys(row).forEach((name) => fieldNames.add(name));
+  }
   const options = {
     delimiter: { field: csvSeparator, eol: '\n' },
     emptyFieldValue: ' ',
-    keys: fieldNames.map((name) => ({
-      field: name.replace(/\./g, '\\.'),
-      title: name,
-    })),
+    // Wazuh: Title only dotted names: json-2-csv stores titles on a Map, whose `size` is read-only.
+    keys: [...fieldNames].map((name) =>
+      name.includes('.')
+        ? { field: name.replace(/\./g, '\\.'), title: name }
+        : name
+    ),
   };
   await converter.json2csvAsync(dataset[0], options).then((csv) => {
     convertedData = csv;

@@ -377,4 +377,20 @@ describe('test convertToCSV', () => {
         ' ,agent2,4624'
     );
   });
+
+  test('should keep a field named size next to its dotted sibling', async () => {
+    const csv = await convertToCSV([[{ size: 1, 'file.size': 2 }]], ',');
+
+    expect(csv).toBe('size,file.size\n1,2');
+  });
+
+  test('should keep a parent field and its dotted child apart', async () => {
+    const csv = await convertToCSV([[{ a: 1, 'a.b': 2, 'a.b.c': 3 }]], ';');
+
+    expect(csv).toBe('a;a.b;a.b.c\n1;2;3');
+  });
+
+  test('should return an empty line for an empty data set', async () => {
+    expect(await convertToCSV([[]], ',')).toBe('\n');
+  });
 });

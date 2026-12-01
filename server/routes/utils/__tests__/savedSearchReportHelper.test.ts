@@ -8,6 +8,7 @@ import { createSavedSearchReport } from '../savedSearchReportHelper';
 import { reportSchema } from '../../../model';
 import { mockLogger } from '../../../../test/__mocks__/loggerMock';
 import _ from 'lodash';
+import ExcelJS from 'exceljs';
 
 /**
  * The mock and sample input for saved search export function.
@@ -997,6 +998,46 @@ describe('test create saved search report', () => {
         '04/26/2023 4:34:32.000 am,GB,-0.1,51.5,John Doe,London,SW1A 1AA,"2023-04-26T04:34:32Z,2023-05-01T08:22:00Z","100,50","Electronics,Books", \n' +
         ' ,US,-74,40.8,Jane Smith,New York,10001,2023-06-10T14:30:00Z,150,Furniture,New York'
     );
+  }, 20000);
+
+  test('create xlsx report for data set with nested fields', async () => {
+    const hits = [
+      hit(
+        {
+          'geoip.country_iso_code': 'GB',
+          customer: { name: 'John Doe' },
+        },
+        { 'geoip.country_iso_code': 'GB', 'customer.name': 'John Doe' }
+      ),
+    ];
+    const client = mockOpenSearchClient(
+      hits,
+      '"geoip.country_iso_code", "customer.name"'
+    );
+
+    input.report_definition.report_params.core_params.report_format = 'xlsx';
+    try {
+      const { dataUrl } = await createSavedSearchReport(
+        input,
+        client,
+        mockDateFormat,
+        ',',
+        true,
+        undefined,
+        mockLogger,
+        mockTimezone
+      );
+
+      const workbook = new ExcelJS.Workbook();
+      await workbook.xlsx.load(Buffer.from(dataUrl.split(',')[1], 'base64'));
+      const worksheet = workbook.worksheets[0];
+      const rowValues = (row: number) =>
+        (worksheet.getRow(row).values as ExcelJS.CellValue[]).slice(1);
+      expect(rowValues(1)).toEqual(['geoip.country_iso_code', 'customer.name']);
+      expect(rowValues(2)).toEqual(['GB', 'John Doe']);
+    } finally {
+      input.report_definition.report_params.core_params.report_format = 'csv';
+    }
   }, 20000);
 
   test('create report by sanitizing data set for Excel', async () => {
