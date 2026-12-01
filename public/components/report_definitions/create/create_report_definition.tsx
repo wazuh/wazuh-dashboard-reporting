@@ -90,6 +90,8 @@ export interface ReportDefinitionParams {
 export interface TimeRangeParams {
   timeFrom: Date;
   timeTo: Date;
+  // true when the range ends at a relative date ('now', 'now-1d', ...).
+  isRelative?: boolean;
 }
 
 export function CreateReport(props: {

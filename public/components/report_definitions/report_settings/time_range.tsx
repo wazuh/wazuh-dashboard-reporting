@@ -171,6 +171,7 @@ export function TimeRangeSelect(props) {
   const parseTimeRange = (start, end, reportDefinitionRequest) => {
     timeRange.timeFrom = dateMath.parse(start);
     timeRange.timeTo = dateMath.parse(end);
+    timeRange.isRelative = typeof end === 'string' && end.startsWith('now');
     const timeDuration = moment.duration(
       dateMath.parse(end).diff(dateMath.parse(start))
     );
