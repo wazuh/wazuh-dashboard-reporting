@@ -3,7 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { addSuccessOrFailureToast } from '../context_menu_helpers';
+import {
+  addSuccessOrFailureToast,
+  contextMenuCreateReportDefinition,
+  getTimeFieldsFromUrl,
+} from '../context_menu_helpers';
 
 describe('addSuccessOrFailureToast', () => {
   beforeEach(() => {
@@ -37,6 +41,51 @@ describe('addSuccessOrFailureToast', () => {
 
     expect(document.getElementById('reportFailureToast').style.display).toBe(
       'none'
+    );
+  });
+});
+
+describe('contextMenuCreateReportDefinition', () => {
+  const dashboardUrl = (from, to) =>
+    `http://localhost/app/dashboards#/view/abc?_g=(time:(from:${from},to:${to}))`;
+  const originalLocation = window.location;
+  let assign;
+
+  beforeEach(() => {
+    assign = jest.fn();
+    delete window.location;
+  });
+
+  afterEach(() => {
+    window.location = originalLocation;
+  });
+
+  const setUrl = (href) => {
+    window.location = { href, assign };
+  };
+
+  it('keeps the raw relative time range of the dashboard', () => {
+    setUrl(dashboardUrl('now-15m', 'now'));
+
+    expect(getTimeFieldsFromUrl()).toMatchObject({
+      raw_time_from: 'now-15m',
+      raw_time_to: 'now',
+    });
+
+    contextMenuCreateReportDefinition(dashboardUrl('now-15m', 'now'));
+    expect(assign).toHaveBeenCalledWith(
+      'reports-dashboards#/create?previous=dashboard:abc?timeFrom=now-15m?timeTo=now'
+    );
+  });
+
+  it('keeps the absolute time range of the dashboard', () => {
+    const from = '2026-11-01T00:00:00.000Z';
+    const to = '2026-11-02T00:00:00.000Z';
+    setUrl(dashboardUrl(`'${from}'`, `'${to}'`));
+
+    contextMenuCreateReportDefinition(dashboardUrl(`'${from}'`, `'${to}'`));
+    expect(assign).toHaveBeenCalledWith(
+      `reports-dashboards#/create?previous=dashboard:abc?timeFrom=${from}?timeTo=${to}`
     );
   });
 });

@@ -34,6 +34,7 @@
 | [#226](https://github.com/wazuh/wazuh-dashboard-reporting/issues/226) | Fixed the configured report footer missing from the generated report |
 | [wazuh-dashboard-plugins#9445](https://github.com/wazuh/wazuh-dashboard-plugins/issues/9445) | Fixed the report success toast closing after 6 seconds, before its Reports link could be clicked |
 | [wazuh-dashboard-plugins#9698](https://github.com/wazuh/wazuh-dashboard-plugins/issues/9698) | Fixed reports generated with the AI Assistant panel open leaving a blank area where the panel was |
+| [#263](https://github.com/wazuh/wazuh-dashboard-reporting/issues/263) | Fixed on-demand reports from definitions with a relative time range covering the time window of the definition's creation instead of the generation time |
 | [#262](https://github.com/wazuh/wazuh-dashboard-reporting/issues/262) | Fixed CSV reports escaping the dots of the column names |
 | [#264](https://github.com/wazuh/wazuh-dashboard-reporting/issues/264) | Fixed lowercase report trigger labels, the button name in the notification text and the file format not being selected for saved search report definitions |
 | [wazuh-dashboard-plugins#9763](https://github.com/wazuh/wazuh-dashboard-plugins/issues/9763) | Fixed reports generated with a bottom bar left out of reports, such as the CTI registration bar, ending with a blank band where the bar was |
