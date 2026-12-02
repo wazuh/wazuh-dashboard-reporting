@@ -40,6 +40,9 @@ export const getTimeFieldsFromUrl = () => {
     time_from: fromDateFormat,
     time_to: toDateFormat,
     time_duration: timeDuration.toISOString(),
+    // Raw range as in the URL (e.g. 'now-15m'), so relative stays relative.
+    raw_time_from: fromDateString,
+    raw_time_to: toDateString,
   };
 };
 
@@ -58,7 +61,7 @@ export const contextMenuCreateReportDefinition = (baseURI) => {
   }
   reportSource += reportSourceId.toString();
   window.location.assign(
-    `reports-dashboards#/create?previous=${reportSource}?timeFrom=${timeRanges.time_from.toISOString()}?timeTo=${timeRanges.time_to.toISOString()}`
+    `reports-dashboards#/create?previous=${reportSource}?timeFrom=${timeRanges.raw_time_from}?timeTo=${timeRanges.raw_time_to}`
   );
 };
 

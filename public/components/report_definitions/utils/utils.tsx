@@ -63,8 +63,12 @@ export const definitionInputValidation = async (
   if (timeRange.timeFrom > timeRange.timeTo || timeRange.timeTo > nowDate) {  
     setShowTimeRangeError(true);
     error = true;
-  }
-  else{
+  } else if (timeRange.isRelative) {
+    // Relative ranges are resolved against the generation time from
+    // time_duration; fixed timeFrom/timeTo would freeze them.
+    delete metadata.report_params.core_params.timeFrom;
+    delete metadata.report_params.core_params.timeTo;
+  } else {
     metadata.report_params.core_params.timeFrom = timeRange.timeFrom;
     metadata.report_params.core_params.timeTo = timeRange.timeTo;
   }
