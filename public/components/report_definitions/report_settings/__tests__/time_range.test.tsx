@@ -34,7 +34,17 @@ const mockHttpGet = (coreParams) => ({
 });
 
 describe('<TimeRangeSelect /> relative flag', () => {
-  afterEach(() => window.history.pushState({}, '', '/'));
+  // Freeze the clock: the code reads "now" more than once, and a millisecond
+  // passing in between would turn PT30M into PT30M0.001S.
+  beforeEach(() =>
+    jest
+      .spyOn(Date, 'now')
+      .mockReturnValue(Date.parse('2026-12-01T12:00:00.000Z'))
+  );
+  afterEach(() => {
+    jest.restoreAllMocks();
+    window.history.pushState({}, '', '/');
+  });
 
   test('default "Last 30 minutes" is relative', () => {
     const { timeRange, reportDefinitionRequest } = renderSelect();
