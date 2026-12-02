@@ -117,6 +117,34 @@ const addReportStyle = (doc: Document, style: string) => {
   doc.body.style.paddingTop = '0px';
 };
 
+/* WAZUH: the AI Assistant panel, docked on the right, pads the page, so the dashboard ends at
+ * its left edge. Returns that edge to crop the report there instead of leaving a blank area
+ * (issue wazuh-dashboard-plugins#9698).
+ */
+const getAiAssistantPanelLeft = () => {
+  const panel = document.querySelector<HTMLElement>(
+    '[data-test-subj="wzAiAssistantSidecar"]'
+  );
+  // 0 when the panel is hidden (display: none)
+  const left = panel?.getBoundingClientRect().left;
+  return left && left > 0 ? left : undefined;
+};
+// END WAZUH
+
+/* WAZUH: a bottom bar marked `hide-for-sharing` (such as the CTI registration or the new release
+ * bar) is removed from the clone, but a sticky one takes its own space in the page, so the height
+ * measured on the live document still counts it. Returns that height to crop the report there
+ * instead of leaving a blank band (issue wazuh-dashboard-plugins#9763). A fixed bar pads the body
+ * instead, and the clone drops that padding.
+ */
+const getHiddenBottomBarsHeight = () =>
+  Array.from(
+    document.querySelectorAll<HTMLElement>('.euiBottomBar.hide-for-sharing')
+  )
+    .filter((bar) => window.getComputedStyle(bar).position !== 'fixed')
+    .reduce((total, bar) => total + bar.getBoundingClientRect().height, 0);
+// END WAZUH
+
 export const generateReport = async (id: string, forceDelay = 15000) => {
   const http = uiSettingsService.getHttpClient();
   const useForeignObjectRendering = uiSettingsService.get('reporting:useFOR');
@@ -199,7 +227,17 @@ export const generateReport = async (id: string, forceDelay = 15000) => {
   const innerBodyDims = document
     .getElementById('opensearch-dashboards-body')
     ?.getBoundingClientRect();
-  const width = innerBodyDims?.width || document.documentElement.scrollWidth;
+  const windowWidth =
+    innerBodyDims?.width || document.documentElement.scrollWidth;
+  // WAZUH: crop at the AI Assistant panel; the clone still lays out at the window width
+  const width = Math.min(windowWidth, getAiAssistantPanelLeft() ?? windowWidth);
+  if (width < windowWidth) {
+    // Fit the header inside the crop, as the footer below
+    document
+      .querySelector<HTMLElement>('#reportingHeader')
+      ?.closest<HTMLElement>('.reportWrapper')
+      ?.style.setProperty('width', `${width}px`);
+  }
 
   /* WAZUH: `html2canvas` re-lays the page out in a viewport as tall as the whole capture.
    * That inflates every ancestor of the footer that is sized with `vh` or `%` units (OSD
@@ -208,10 +246,12 @@ export const generateReport = async (id: string, forceDelay = 15000) => {
    * flow and pin it to the position it holds in the live document so it is captured where
    * it belongs (issue #226).
    */
+  // The bottom bars left out of the report sit above the footer, at the end of the page
+  const hiddenBottomBarsHeight = getHiddenBottomBarsHeight();
   let footerBottom = 0;
   if (footerContainer) {
     const footerDims = footerContainer.getBoundingClientRect();
-    const footerTop = footerDims.top + window.scrollY;
+    const footerTop = footerDims.top + window.scrollY - hiddenBottomBarsHeight;
     footerContainer.style.position = 'absolute';
     footerContainer.style.left = '0px';
     footerContainer.style.top = `${footerTop}px`;
@@ -221,7 +261,10 @@ export const generateReport = async (id: string, forceDelay = 15000) => {
 
   // Upstream used `document.documentElement.scrollHeight` alone, which crops the footer
   const height = Math.ceil(
-    Math.max(document.documentElement.scrollHeight, footerBottom)
+    Math.max(
+      document.documentElement.scrollHeight - hiddenBottomBarsHeight,
+      footerBottom
+    )
   );
   // END WAZUH
 
@@ -247,7 +290,7 @@ export const generateReport = async (id: string, forceDelay = 15000) => {
   return html2canvas(document.body, {
     scrollX: 0,
     scrollY: 0,
-    windowWidth: width,
+    windowWidth,
     windowHeight: height,
     width,
     height,

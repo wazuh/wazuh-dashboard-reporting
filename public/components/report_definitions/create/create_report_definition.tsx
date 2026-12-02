@@ -90,6 +90,8 @@ export interface ReportDefinitionParams {
 export interface TimeRangeParams {
   timeFrom: Date;
   timeTo: Date;
+  // true when the range ends at a relative date ('now', 'now-1d', ...).
+  isRelative?: boolean;
 }
 
 export function CreateReport(props: {
@@ -205,10 +207,12 @@ export function CreateReport(props: {
     setToasts(toasts.filter((toast: any) => toast.id !== removedToast.id));
   };
 
-  const newTimeRange = {
+  // Keep the same object across re-renders: TimeRangeSelect writes the parsed
+  // range into it, and a retry after a validation error must still see it.
+  const [newTimeRange] = useState<TimeRangeParams>(() => ({
     timeFrom: new Date(),
     timeTo: new Date(),
-  };
+  }));
 
   const createNewReportDefinition = async (
     metadata: ReportDefinitionParams,
