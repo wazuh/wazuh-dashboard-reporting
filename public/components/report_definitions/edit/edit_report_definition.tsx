@@ -162,10 +162,12 @@ export function EditReportDefinition(props: {
   };
   reportDefinition = editReportDefinitionRequest; // initialize reportDefinition object
 
-  const timeRange = {
+  // Keep the same object across re-renders: TimeRangeSelect writes the parsed
+  // range into it, and a retry after a validation error must still see it.
+  const [timeRange] = useState(() => ({
     timeFrom: new Date(),
     timeTo: new Date(),
-  };
+  }));
 
   if (comingFromError) {
     editReportDefinitionRequest = preErrorData;
