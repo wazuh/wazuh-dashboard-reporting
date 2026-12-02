@@ -111,11 +111,25 @@ export function TimeRangeSelect(props) {
         httpClientProps
           .get(`../api/reporting/reportDefinitions/${id}`)
           .then(async (response: {}) => {
-            let duration =
-              response.report_definition.report_params.core_params
-                .time_duration;
-            duration = moment.duration(duration);
-            setDefaultEditTimeRange(duration, unmounted);
+            const coreParams =
+              response.report_definition.report_params.core_params;
+            // Absolute ranges are stored with timeFrom/timeTo; keep them.
+            if (coreParams.timeFrom && coreParams.timeTo) {
+              parseTimeRange(
+                coreParams.timeFrom,
+                coreParams.timeTo,
+                reportDefinitionRequest
+              );
+              if (!unmounted) {
+                setStart(coreParams.timeFrom);
+                setEnd(coreParams.timeTo);
+              }
+              return;
+            }
+            setDefaultEditTimeRange(
+              moment.duration(coreParams.time_duration),
+              unmounted
+            );
           })
           .catch((error) => {
             console.error(
@@ -170,9 +184,12 @@ export function TimeRangeSelect(props) {
 
   const parseTimeRange = (start, end, reportDefinitionRequest) => {
     timeRange.timeFrom = dateMath.parse(start);
-    timeRange.timeTo = dateMath.parse(end);
+    // Round the end up so rounded ranges like "Today" (now/d -> now/d) cover
+    // the whole unit instead of collapsing to an empty range.
+    timeRange.timeTo = dateMath.parse(end, { roundUp: true });
+    timeRange.isRelative = typeof end === 'string' && end.startsWith('now');
     const timeDuration = moment.duration(
-      dateMath.parse(end).diff(dateMath.parse(start))
+      timeRange.timeTo.diff(timeRange.timeFrom)
     );
     reportDefinitionRequest.report_params.core_params.time_duration = timeDuration.toISOString();
   };
