@@ -113,6 +113,26 @@ describe('generateReport', () => {
     expect(document.querySelectorAll('.reportInjectedStyles')).toHaveLength(0);
   });
 
+  // WAZUH: issue wazuh-dashboard-plugins#9804
+  it('captures the clone without the scrollbar of the page', async () => {
+    (uiSettingsService.get as jest.Mock).mockReturnValue(false);
+    const clone = document.implementation.createHTMLDocument('clone');
+    clone.body.innerHTML = '<div id="dashboardViewport">content</div>';
+    (html2canvas as jest.Mock).mockImplementation((_element, options) => {
+      options.onclone(clone);
+      return Promise.resolve({
+        width: 100,
+        height: 100,
+        toDataURL: () => 'data:image/png;base64,',
+      });
+    });
+
+    await generateReport('report-id', 0);
+
+    expect(clone.documentElement.style.overflow).toBe('visible');
+    expect(clone.body.style.overflow).toBe('visible');
+  });
+
   // WAZUH: issue wazuh-dashboard-plugins#9698
   describe('with the AI Assistant panel', () => {
     const WINDOW_WIDTH = 1400;
