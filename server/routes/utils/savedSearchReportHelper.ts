@@ -9,7 +9,7 @@ import {
   convertToExcel,
   getOpenSearchData,
   getSelectedFields,
-  metaData,
+  createMetaData,
 } from './dataReportHelpers';
 import {
   ILegacyClusterClient,
@@ -41,8 +41,11 @@ export async function createSavedSearchReport(
   const reportFormat = params.core_params.report_format;
   const reportName = params.report_name;
 
-  await populateMetaData(client, report, isScheduledTask, logger);
+  // Wazuh: one metadata object per report, so concurrent reports do not mix their data.
+  const metaData = createMetaData();
+  await populateMetaData(client, report, isScheduledTask, logger, metaData);
   const data = await generateReportData(
+    metaData,
     client,
     params.core_params,
     dateFormat,
@@ -72,7 +75,8 @@ async function populateMetaData(
   client: ILegacyClusterClient | ILegacyScopedClusterClient,
   report: any,
   isScheduledTask: boolean,
-  logger: Logger
+  logger: Logger,
+  metaData: ReturnType<typeof createMetaData> // Wazuh
 ) {
   metaData.saved_search_id =
     report.report_definition.report_params.core_params.saved_search_id;
@@ -124,7 +128,11 @@ async function populateMetaData(
 
   // Get the list of selected columns in the saved search. Otherwise select all the fields under the _source
   // Pass timeFieldName to automatically include timestamp in reports with selected fields
-  await getSelectedFields(ssInfos._source.search.columns, metaData.timeFieldName);
+  await getSelectedFields(
+    ssInfos._source.search.columns,
+    metaData.timeFieldName,
+    metaData // Wazuh
+  );
 }
 
 /**
@@ -133,6 +141,7 @@ async function populateMetaData(
  * @param limit   limit size of result data set
  */
 async function generateReportData(
+  metaData: ReturnType<typeof createMetaData>, // Wazuh
   client: ILegacyClusterClient | ILegacyScopedClusterClient,
   params: any,
   dateFormat: string,
