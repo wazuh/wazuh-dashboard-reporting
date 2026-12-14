@@ -37,7 +37,7 @@ export const createMetaData = () => ({
   // };
 });
 
-export var metaData = createMetaData();
+export const metaData = createMetaData();
 
 // Get the selected columns by the user.
 // Wazuh: `target` receives the selected fields, so each report fills its own metadata.
