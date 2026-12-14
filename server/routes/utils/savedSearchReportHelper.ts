@@ -9,6 +9,8 @@ import {
   convertToExcel,
   getOpenSearchData,
   getSelectedFields,
+  // Wazuh: each report builds its own metadata with createMetaData.
+  // metaData,
   createMetaData,
 } from './dataReportHelpers';
 import {
@@ -43,6 +45,7 @@ export async function createSavedSearchReport(
 
   // Wazuh: one metadata object per report, so concurrent reports do not mix their data.
   const metaData = createMetaData();
+  // await populateMetaData(client, report, isScheduledTask, logger);
   await populateMetaData(client, report, isScheduledTask, logger, metaData);
   const data = await generateReportData(
     metaData,
@@ -75,8 +78,10 @@ async function populateMetaData(
   client: ILegacyClusterClient | ILegacyScopedClusterClient,
   report: any,
   isScheduledTask: boolean,
+  // Wazuh: also receives the metadata of the report.
+  // logger: Logger
   logger: Logger,
-  metaData: ReturnType<typeof createMetaData> // Wazuh
+  metaData: ReturnType<typeof createMetaData>
 ) {
   metaData.saved_search_id =
     report.report_definition.report_params.core_params.saved_search_id;
@@ -128,10 +133,12 @@ async function populateMetaData(
 
   // Get the list of selected columns in the saved search. Otherwise select all the fields under the _source
   // Pass timeFieldName to automatically include timestamp in reports with selected fields
+  // Wazuh: fill the metadata of this report.
+  // await getSelectedFields(ssInfos._source.search.columns, metaData.timeFieldName);
   await getSelectedFields(
     ssInfos._source.search.columns,
     metaData.timeFieldName,
-    metaData // Wazuh
+    metaData
   );
 }
 

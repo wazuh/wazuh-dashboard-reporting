@@ -18,6 +18,7 @@ import { ExcelBuilder } from './excelBuilder';
 // Wazuh: build a new metadata object for each report. A single module-level object was
 // shared by concurrent reports, so one report could overwrite the index pattern, columns
 // and time range of another while it was still running.
+// export var metaData = {
 export const createMetaData = () => ({
   saved_search_id: <string>null,
   report_format: <string>null,
@@ -32,12 +33,15 @@ export const createMetaData = () => ({
   paternName: <string>null,
   searchSourceJSON: <any>[],
   dateFields: <any>[],
+  // Wazuh: closes createMetaData instead of the object literal.
+  // };
 });
 
 export var metaData = createMetaData();
 
 // Get the selected columns by the user.
 // Wazuh: `target` receives the selected fields, so each report fills its own metadata.
+// export const getSelectedFields = async (columns, timeFieldName?: string) => {
 export const getSelectedFields = async (
   columns,
   timeFieldName?: string,
@@ -58,6 +62,9 @@ export const getSelectedFields = async (
   if (fields_exist && timeFieldName && !selectedFields.includes(timeFieldName)) {
     selectedFields.unshift(timeFieldName);
   }
+  // Wazuh: write into the metadata of the report instead of the shared object.
+  // metaData.fields_exist = fields_exist;
+  // metaData.selectedFields = selectedFields;
   target.fields_exist = fields_exist;
   target.selectedFields = selectedFields;
 };
