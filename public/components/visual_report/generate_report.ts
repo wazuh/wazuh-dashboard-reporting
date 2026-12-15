@@ -304,6 +304,13 @@ export const generateReport = async (id: string, forceDelay = 15000) => {
       removeNonReportElements(documentClone, reportSource);
       // When the left nav is docked, the body element gets left-padded; this forces it to left-align
       documentClone.body.style.padding = '0px';
+      /* WAZUH: the header injected above makes the page taller than the window, so the
+       * clone draws the scrollbar of the page over the right edge of the capture
+       * (issue wazuh-dashboard-plugins#9804).
+       */
+      documentClone.documentElement.style.overflow = 'visible';
+      documentClone.body.style.overflow = 'visible';
+      // END WAZUH
     },
   })
     .then(async function (canvas) {
