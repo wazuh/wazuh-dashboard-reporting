@@ -15,7 +15,11 @@ import {
 } from '../../../../../src/plugins/data/common';
 import { ExcelBuilder } from './excelBuilder';
 
-export var metaData = {
+// Wazuh: build a new metadata object for each report. A single module-level object was
+// shared by concurrent reports, so one report could overwrite the index pattern, columns
+// and time range of another while it was still running.
+// export var metaData = {
+export const createMetaData = () => ({
   saved_search_id: <string>null,
   report_format: <string>null,
   start: <string>null,
@@ -29,10 +33,20 @@ export var metaData = {
   paternName: <string>null,
   searchSourceJSON: <any>[],
   dateFields: <any>[],
-};
+  // Wazuh: closes createMetaData instead of the object literal.
+  // };
+});
+
+export const metaData = createMetaData();
 
 // Get the selected columns by the user.
-export const getSelectedFields = async (columns, timeFieldName?: string) => {
+// Wazuh: `target` receives the selected fields, so each report fills its own metadata.
+// export const getSelectedFields = async (columns, timeFieldName?: string) => {
+export const getSelectedFields = async (
+  columns,
+  timeFieldName?: string,
+  target = metaData
+) => {
   const selectedFields = [];
   let fields_exist = false;
   for (let column of columns) {
@@ -48,8 +62,11 @@ export const getSelectedFields = async (columns, timeFieldName?: string) => {
   if (fields_exist && timeFieldName && !selectedFields.includes(timeFieldName)) {
     selectedFields.unshift(timeFieldName);
   }
-  metaData.fields_exist = fields_exist;
-  metaData.selectedFields = selectedFields;
+  // Wazuh: write into the metadata of the report instead of the shared object.
+  // metaData.fields_exist = fields_exist;
+  // metaData.selectedFields = selectedFields;
+  target.fields_exist = fields_exist;
+  target.selectedFields = selectedFields;
 };
 
 // Build the OpenSearch query from the meta data

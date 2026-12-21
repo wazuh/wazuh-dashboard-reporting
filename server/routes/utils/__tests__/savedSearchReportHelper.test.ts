@@ -1713,6 +1713,31 @@ test('create report for arrays of arrays with single numbers', async () => {
 
   expect(dataUrl).toEqual('matrix\n' + '"1,2,3,4,5,6,7,8,9"');
 }, 20000);
+// Wazuh: concurrent reports used to share one metadata object, so a report could come
+// back with the columns and data of another one.
+describe('test concurrent saved search reports', () => {
+  test('each report keeps its own columns', async () => {
+    const hits = [hit({ category: 'c1', customer_gender: 'Male' })];
+    const create = (columns: string) =>
+      createSavedSearchReport(
+        _.cloneDeep(input),
+        mockOpenSearchClient(hits, columns),
+        mockDateFormat,
+        ',',
+        true,
+        undefined,
+        mockLogger,
+        mockTimezone
+      );
+    const [categoryReport, genderReport] = await Promise.all([
+      create('"category"'),
+      create('"customer_gender"'),
+    ]);
+    expect(categoryReport.dataUrl.split('\n')[0]).toEqual('category');
+    expect(genderReport.dataUrl.split('\n')[0]).toEqual('customer_gender');
+  }, 20000);
+});
+
 /**
  * Mock Elasticsearch client and return different mock objects based on endpoint and parameters.
  */
