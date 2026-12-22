@@ -120,7 +120,7 @@ export const addSuccessOrFailureToast = (status, reportSource) => {
 export const replaceQueryURL = (pageUrl) => {
   // we unhash the url in case OpenSearch Dashboards advanced UI setting 'state:storeInSessionStorage' is turned on
   const unhashedUrl = new URL(unhashUrl(pageUrl));
-  let queryUrl = unhashedUrl.pathname + unhashedUrl.hash;
+  const queryUrl = unhashedUrl.pathname + unhashedUrl.hash;
   let [, fromDateStringMatch, toDateStringMatch] =
     queryUrl.match(timeRangeMatcher);
   const fromDateString = decodeURIComponent(fromDateStringMatch.replace(/[']+/g, ''));
@@ -131,15 +131,12 @@ export const replaceQueryURL = (pageUrl) => {
   const toDateFormat = dateMath.parse(toDateString, { roundUp: true });
 
   // replace to and from dates with absolute date
-  queryUrl = queryUrl.replace(
-    fromDateStringMatch,
-    "'" + fromDateFormat.toISOString() + "'"
+  // Wazuh: replace only the matched time range, other parts of the URL can contain the same text (e.g. `now` in a filter)
+  return queryUrl.replace(
+    timeRangeMatcher,
+    () =>
+      `time:(from:'${fromDateFormat.toISOString()}',to:'${toDateFormat.toISOString()}')`
   );
-  queryUrl = queryUrl.replace(
-    toDateStringMatch,
-    "'" + toDateFormat.toISOString() + "'"
-  );
-  return queryUrl;
 };
 
 // Dynamic position function to call after inserting the popover

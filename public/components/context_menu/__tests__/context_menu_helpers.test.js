@@ -7,6 +7,7 @@ import {
   addSuccessOrFailureToast,
   contextMenuCreateReportDefinition,
   getTimeFieldsFromUrl,
+  replaceQueryURL,
 } from '../context_menu_helpers';
 
 describe('addSuccessOrFailureToast', () => {
@@ -86,6 +87,51 @@ describe('contextMenuCreateReportDefinition', () => {
     contextMenuCreateReportDefinition(dashboardUrl(`'${from}'`, `'${to}'`));
     expect(assign).toHaveBeenCalledWith(
       `reports-dashboards#/create?previous=dashboard:abc?timeFrom=${from}?timeTo=${to}`
+    );
+  });
+});
+
+describe('replaceQueryURL', () => {
+  const dashboardPath = '/app/dashboards#/view/abc';
+  const relativeTime = 'time:(from:now-7d,to:now)';
+  const absoluteTime =
+    "time:(from:'2026-12-15T10:00:00.000Z',to:'2026-12-22T10:00:00.000Z')";
+  const filters =
+    'filters:!((meta:(key:host.name,params:(query:unknown-host))))';
+
+  beforeEach(() => {
+    jest.useFakeTimers('modern');
+    jest.setSystemTime(new Date('2026-12-22T10:00:00.000Z'));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it.each([
+    [
+      'replaces a relative time range with dates',
+      `_g=(${relativeTime})`,
+      `_g=(${absoluteTime})`,
+    ],
+    [
+      'keeps an absolute time range',
+      `_g=(${absoluteTime})`,
+      `_g=(${absoluteTime})`,
+    ],
+    [
+      'keeps a pinned filter with `now` before the time range',
+      `_g=(${filters},${relativeTime})&_a=(${filters})`,
+      `_g=(${filters},${absoluteTime})&_a=(${filters})`,
+    ],
+    [
+      'keeps an app state with `now` before the time range',
+      `_a=(${filters})&_g=(${relativeTime})`,
+      `_a=(${filters})&_g=(${absoluteTime})`,
+    ],
+  ])('%s', (_title, params, expected) => {
+    expect(replaceQueryURL(`http://localhost${dashboardPath}?${params}`)).toBe(
+      `${dashboardPath}?${expected}`
     );
   });
 });
